@@ -124,6 +124,38 @@ def _number(minimum: float, maximum: float, unit: str | None = None, step: float
     )
 
 
+GOOGLE_LINKS = {
+    "pricing_url": "https://developers.google.com/maps/billing-and-pricing/pricing",
+    "project_url": "https://console.cloud.google.com/projectcreate",
+    "billing_url": "https://console.cloud.google.com/billing",
+    "routes_api_url": "https://console.cloud.google.com/apis/library/routes.googleapis.com",
+    "credentials_url": "https://console.cloud.google.com/apis/credentials",
+    "budgets_url": "https://console.cloud.google.com/billing/budgets",
+}
+
+
+TRAVEL_MODE_LABELS = {
+    "DRIVE": "Driving",
+    "WALK": "Walking",
+    "BICYCLE": "Cycling",
+    "TRANSIT": "Public transit",
+}
+
+
+def _travel_mode_dropdown():
+    """Labelled in code: the stored values are Google's uppercase API names,
+    which Home Assistant does not allow as translation keys."""
+    return sel.SelectSelector(
+        sel.SelectSelectorConfig(
+            options=[
+                sel.SelectOptionDict(value=v, label=TRAVEL_MODE_LABELS[v])
+                for v in TRAVEL_MODES
+            ],
+            mode=sel.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 def _dropdown(options: list[str], translation_key: str):
     return sel.SelectSelector(
         sel.SelectSelectorConfig(
@@ -250,7 +282,9 @@ class _InterviewMixin:
         async def validate(data: dict[str, Any]) -> dict[str, str]:
             return await self._check_key(data[CONF_API_KEY])
 
-        return await self._handle("api_key", user_input, build, validate)
+        return await self._handle(
+            "api_key", user_input, build, validate, placeholders=GOOGLE_LINKS
+        )
 
     # -------------------------------------------------------------- calendars
     async def async_step_calendars(
@@ -282,9 +316,7 @@ class _InterviewMixin:
             return vol.Schema(
                 {
                     _required(CONF_BUFFER_MINUTES, values): _number(0, 60, "min"),
-                    _required(CONF_TRAVEL_MODE, values): _dropdown(
-                        TRAVEL_MODES, "travel_mode"
-                    ),
+                    _required(CONF_TRAVEL_MODE, values): _travel_mode_dropdown(),
                     _required(CONF_EVENT_TAGS, values): sel.BooleanSelector(),
                     _required(CONF_LIVE_TRAFFIC, values): sel.BooleanSelector(),
                     _required(CONF_ORIGIN_TYPE, values): _dropdown(
@@ -533,6 +565,7 @@ class LeaveByConfigFlow(_InterviewMixin, ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
+            description_placeholders=GOOGLE_LINKS,
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_API_KEY): sel.TextSelector(
