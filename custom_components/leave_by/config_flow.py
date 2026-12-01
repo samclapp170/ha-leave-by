@@ -124,6 +124,16 @@ def _number(minimum: float, maximum: float, unit: str | None = None, step: float
     )
 
 
+GOOGLE_LINKS = {
+    "pricing_url": "https://developers.google.com/maps/billing-and-pricing/pricing",
+    "project_url": "https://console.cloud.google.com/projectcreate",
+    "billing_url": "https://console.cloud.google.com/billing",
+    "routes_api_url": "https://console.cloud.google.com/apis/library/routes.googleapis.com",
+    "credentials_url": "https://console.cloud.google.com/apis/credentials",
+    "budgets_url": "https://console.cloud.google.com/billing/budgets",
+}
+
+
 TRAVEL_MODE_LABELS = {
     "DRIVE": "Driving",
     "WALK": "Walking",
@@ -272,7 +282,9 @@ class _InterviewMixin:
         async def validate(data: dict[str, Any]) -> dict[str, str]:
             return await self._check_key(data[CONF_API_KEY])
 
-        return await self._handle("api_key", user_input, build, validate)
+        return await self._handle(
+            "api_key", user_input, build, validate, placeholders=GOOGLE_LINKS
+        )
 
     # -------------------------------------------------------------- calendars
     async def async_step_calendars(
@@ -553,6 +565,7 @@ class LeaveByConfigFlow(_InterviewMixin, ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
+            description_placeholders=GOOGLE_LINKS,
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_API_KEY): sel.TextSelector(
