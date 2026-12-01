@@ -1,0 +1,99 @@
+"""Leave By: tells you when to leave, not just when the event starts."""
+
+from __future__ import annotations
+
+import logging
+
+import voluptuous as vol
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+
+from .const import DOMAIN, PLATFORMS, TIER_LEAVE_NOW, TIERS
+from .coordinator import LeaveByConfigEntry, LeaveByCoordinator
+
+_LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+SERVICE_REFRESH = "refresh"
+SERVICE_TEST_ALERT = "test_alert"
+SERVICE_DISMISS_EVENT = "dismiss_event"
+ATTR_ENTRY_ID = "config_entry_id"
+ATTR_TIER = "tier"
+
+_BASE_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTRY_ID): cv.string})
+_TEST_SCHEMA = _BASE_SCHEMA.extend(
+    {vol.Optional(ATTR_TIER, default=TIER_LEAVE_NOW): vol.In(TIERS)}
+)
+
+
+def _coordinators(hass: HomeAssistant, call: ServiceCall) -> list[LeaveByCoordinator]:
+    """Coordinators a service call targets (all loaded entries unless one is named)."""
+    entries = [
+        e
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.state is ConfigEntryState.LOADED
+    ]
+    wanted = call.data.get(ATTR_ENTRY_ID)
+    if wanted:
+        entries = [e for e in entries if e.entry_id == wanted]
+        if not entries:
+            raise ServiceValidationError(
+                f"No loaded Leave By entry with id {wanted}"
+            )
+    if not entries:
+        raise ServiceValidationError("Leave By is not set up")
+    return [e.runtime_data for e in entries]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the integration's services."""
+
+    async def _refresh(call: ServiceCall) -> None:
+        for coordinator in _coordinators(hass, call):
+            await coordinator.async_request_refresh()
+
+    async def _test_alert(call: ServiceCall) -> None:
+        for coordinator in _coordinators(hass, call):
+            await coordinator.async_test_alert(call.data[ATTR_TIER])
+
+    async def _dismiss(call: ServiceCall) -> None:
+        for coordinator in _coordinators(hass, call):
+            await coordinator.async_dismiss_current()
+
+    hass.services.async_register(DOMAIN, SERVICE_REFRESH, _refresh, _BASE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_TEST_ALERT, _test_alert, _TEST_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_DISMISS_EVENT, _dismiss, _BASE_SCHEMA)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: LeaveByConfigEntry) -> bool:
+    """Set up one Leave By tracker."""
+    coordinator = LeaveByCoordinator(hass, entry)
+    await coordinator.async_load()
+    # Raises ConfigEntryAuthFailed (starting reauth) if the Google key is rejected.
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: LeaveByConfigEntry) -> bool:
+    """Unload a tracker and stop its scheduled wake-ups."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        entry.runtime_data.async_shutdown_listeners()
+    return unloaded
+
+
+async def _async_reload_on_update(
+    hass: HomeAssistant, entry: LeaveByConfigEntry
+) -> None:
+    """Apply changed options by reloading."""
+    await hass.config_entries.async_reload(entry.entry_id)
