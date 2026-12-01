@@ -124,6 +124,28 @@ def _number(minimum: float, maximum: float, unit: str | None = None, step: float
     )
 
 
+TRAVEL_MODE_LABELS = {
+    "DRIVE": "Driving",
+    "WALK": "Walking",
+    "BICYCLE": "Cycling",
+    "TRANSIT": "Public transit",
+}
+
+
+def _travel_mode_dropdown():
+    """Labelled in code: the stored values are Google's uppercase API names,
+    which Home Assistant does not allow as translation keys."""
+    return sel.SelectSelector(
+        sel.SelectSelectorConfig(
+            options=[
+                sel.SelectOptionDict(value=v, label=TRAVEL_MODE_LABELS[v])
+                for v in TRAVEL_MODES
+            ],
+            mode=sel.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 def _dropdown(options: list[str], translation_key: str):
     return sel.SelectSelector(
         sel.SelectSelectorConfig(
@@ -282,9 +304,7 @@ class _InterviewMixin:
             return vol.Schema(
                 {
                     _required(CONF_BUFFER_MINUTES, values): _number(0, 60, "min"),
-                    _required(CONF_TRAVEL_MODE, values): _dropdown(
-                        TRAVEL_MODES, "travel_mode"
-                    ),
+                    _required(CONF_TRAVEL_MODE, values): _travel_mode_dropdown(),
                     _required(CONF_EVENT_TAGS, values): sel.BooleanSelector(),
                     _required(CONF_LIVE_TRAFFIC, values): sel.BooleanSelector(),
                     _required(CONF_ORIGIN_TYPE, values): _dropdown(

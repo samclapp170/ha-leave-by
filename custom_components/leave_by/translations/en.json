@@ -282,14 +282,6 @@
     }
   },
   "selector": {
-    "travel_mode": {
-      "options": {
-        "DRIVE": "Driving",
-        "WALK": "Walking",
-        "BICYCLE": "Cycling",
-        "TRANSIT": "Public transit"
-      }
-    },
     "origin_type": {
       "options": {
         "home": "My Home Assistant home location",
