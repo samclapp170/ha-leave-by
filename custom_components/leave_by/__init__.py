@@ -22,6 +22,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 SERVICE_REFRESH = "refresh"
 SERVICE_TEST_ALERT = "test_alert"
 SERVICE_DISMISS_EVENT = "dismiss_event"
+SERVICE_RESTORE_EVENTS = "restore_events"
 ATTR_ENTRY_ID = "config_entry_id"
 ATTR_TIER = "tier"
 
@@ -65,9 +66,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         for coordinator in _coordinators(hass, call):
             await coordinator.async_dismiss_current()
 
+    async def _restore(call: ServiceCall) -> None:
+        for coordinator in _coordinators(hass, call):
+            await coordinator.async_restore_events()
+
     hass.services.async_register(DOMAIN, SERVICE_REFRESH, _refresh, _BASE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_TEST_ALERT, _test_alert, _TEST_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_DISMISS_EVENT, _dismiss, _BASE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_RESTORE_EVENTS, _restore, _BASE_SCHEMA)
     return True
 
 

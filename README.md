@@ -91,6 +91,12 @@ An event is tracked when it:
 
 If a travel time can't be found for an address, the event is skipped and listed in the `skipped_events` attribute of the **Next event** sensor.
 
+Timed events that are passed over because they have no location, or only a video-call link, are listed with the reason in the `ignored_events` attribute, so you can see why an event didn't show up.
+
+### Skipping and undoing
+
+**Skip current event** stops alerts for the event being counted down to. Pressed by accident? **Undo skip** (button) or the `leave_by.restore_events` action brings every skipped event back. The `dismissed_events` attribute lists what is currently skipped.
+
 ## Entities
 
 Everything lives on one device per tracker.
@@ -106,6 +112,7 @@ Everything lives on one device per tracker.
 | `binary_sensor.leave_by_time_to_leave` | On from the leave-by moment until the event starts. |
 | `button.leave_by_send_test_alert` | Runs your lights, speakers and notifications now. |
 | `button.leave_by_skip_current_event` | Stops alerting for the current event. |
+| `button.leave_by_undo_skip` | Brings back every skipped event. |
 | `button.leave_by_refresh_now` | Re-reads calendars and travel times. |
 
 Entity IDs depend on the name you gave the tracker.
@@ -146,11 +153,19 @@ automation:
           entity_id: light.porch
 ```
 
-Event data: `tier`, `message`, `event`, `location`, `minutes`, `minutes_late`, `travel_minutes`, `leave_time`, `start_time`, `leave_by`, `event_start`, `calendar`.
+Event data: `tier`, `message`, `event`, `location`, `minutes`, `minutes_late`, `travel_minutes`, `leave_time`, `start_time`, `transit`, `leave_by`, `event_start`, `calendar`.
 
 ## Messages
 
-Spoken and notification messages can use `{event}`, `{minutes}`, `{travel_minutes}`, `{minutes_late}`, `{location}`, `{leave_time}` and `{start_time}`.
+Spoken and notification messages can use `{event}`, `{minutes}`, `{travel_minutes}`, `{minutes_late}`, `{location}`, `{leave_time}`, `{start_time}` and `{transit}`.
+
+`{transit}` is a short hint for transit trips such as "Take Blue Line toward Doraville from Five Points at 6:42 PM", and is empty for other travel modes. The same text is in the `transit` attribute of the **Next event** sensor. Example: `Leave now for {event}. {transit}`
+
+## Cost
+
+Routes API requests are free up to a monthly allowance, then billed per 1,000 requests. At the time of writing Google gives 10,000 free requests a month for basic routes and 5,000 for the Pro tier, which includes driving with live traffic. Walking, cycling and transit are normally billed at the basic tier. Check [Google's pricing](https://developers.google.com/maps/billing-and-pricing/pricing) for current numbers.
+
+Leave By asks Google for each located event every few minutes while it is inside your look-ahead window, then reuses the answer. That works out to about 27 requests per event. Roughly, 10,000 free requests covers about 12 events a day, and 5,000 covers about 6 a day of live-traffic driving. Turning off live traffic, or shortening the look-ahead window, lowers the count. To be safe, set a daily quota cap on the Routes API in Google Cloud and a budget alert.
 
 ## Good to know
 

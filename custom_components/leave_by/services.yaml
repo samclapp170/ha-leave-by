@@ -31,3 +31,11 @@ dismiss_event:
       selector:
         config_entry:
           integration: leave_by
+
+restore_events:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by

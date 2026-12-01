@@ -350,6 +350,9 @@
       },
       "dismiss_event": {
         "name": "Skip current event"
+      },
+      "restore": {
+        "name": "Undo skip"
       }
     }
   },
@@ -381,6 +384,16 @@
     "dismiss_event": {
       "name": "Skip current event",
       "description": "Stop alerting for the event currently being counted down to (for example when you are already on your way).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Leave empty for all."
+        }
+      }
+    },
+    "restore_events": {
+      "name": "Undo skip",
+      "description": "Bring back every event you skipped, so it counts down and alerts again.",
       "fields": {
         "config_entry_id": {
           "name": "Tracker",

@@ -109,3 +109,31 @@ async def test_error_mapping(hass, aioclient_mock, status, payload, exc):
     client = await _client(hass)
     with pytest.raises(exc):
         await client.compute(ORIGIN, DEST)
+
+
+def test_transit_boarding_parsed_from_first_transit_step():
+    from custom_components.leave_by.api import _transit_boarding
+
+    route = {
+        "legs": [
+            {
+                "steps": [
+                    {"staticDuration": "300s"},
+                    {
+                        "transitDetails": {
+                            "stopDetails": {
+                                "departureTime": "2026-12-02T23:42:00Z",
+                                "departureStop": {"name": "Five Points"},
+                            },
+                            "headsign": "Doraville",
+                            "transitLine": {"nameShort": "Blue", "name": "Blue Line"},
+                        }
+                    },
+                ]
+            }
+        ]
+    }
+    b = _transit_boarding(route)
+    assert (b.line, b.stop, b.headsign) == ("Blue", "Five Points", "Doraville")
+    assert b.boards_at.isoformat().startswith("2026-12-02T23:42")
+    assert _transit_boarding({"legs": [{"steps": [{"staticDuration": "60s"}]}]}) is None

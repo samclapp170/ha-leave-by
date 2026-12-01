@@ -12,11 +12,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check manifest version matches tag
         run: |
           v=$(python3 -c "import json;print(json.load(open('custom_components/leave_by/manifest.json'))['version'])")
           test "v$v" = "${GITHUB_REF_NAME}" || { echo "manifest version $v != tag ${GITHUB_REF_NAME}"; exit 1; }
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true

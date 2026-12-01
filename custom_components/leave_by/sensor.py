@@ -61,8 +61,14 @@ class NextEventSensor(LeaveByEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         ev = self.current_event
+        data = self.coordinator.data
+        common = {
+            "skipped_events": data.skipped if data else [],
+            "ignored_events": data.ignored if data else [],
+            "dismissed_events": self.coordinator.dismissed_events(),
+        }
         if ev is None:
-            return {"skipped_events": self.coordinator.data.skipped if self.coordinator.data else []}
+            return common
         now = dt_util.utcnow()
         cfg = self.coordinator.cfg
         return {
@@ -74,7 +80,8 @@ class NextEventSensor(LeaveByEntity, SensorEntity):
             "travel_minutes": round((ev.travel_seconds or 0) / 60),
             "buffer_minutes": cfg[CONF_BUFFER_MINUTES],
             "countdown_type": cfg[CONF_COUNTDOWN_TYPE],
-            "skipped_events": self.coordinator.data.skipped,
+            **common,
+            "transit": ev.transit_summary or None,
             "upcoming": [
                 {
                     "event": e.summary,
