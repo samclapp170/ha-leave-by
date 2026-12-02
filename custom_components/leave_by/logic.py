@@ -144,3 +144,17 @@ def parse_mode_tag(*texts: str | None) -> str | None:
             if mode:
                 return mode
     return None
+
+
+def format_boarding(line: str, stop: str, headsign: str, boards_at: str = "") -> str:
+    """One-line transit hint, e.g. "Take Blue Line toward Doraville from Five Points at 6:42 PM"."""
+    if not (line or stop):
+        return ""
+    text = f"Take {line}" if line else "Board"
+    if headsign:
+        text += f" toward {headsign}"
+    if stop:
+        text += f" from {stop}"
+    if boards_at:
+        text += f" at {boards_at}"
+    return text

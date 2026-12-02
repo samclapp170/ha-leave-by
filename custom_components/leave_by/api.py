@@ -20,7 +20,12 @@ FIELD_MASK = "routes.duration,routes.staticDuration"
 TRANSIT_FIELD_MASK = (
     "routes.duration,routes.staticDuration,"
     "routes.legs.steps.staticDuration,"
-    "routes.legs.steps.transitDetails.stopDetails.departureTime"
+    "routes.legs.steps.transitDetails.stopDetails.departureTime,"
+    "routes.legs.steps.transitDetails.stopDetails.departureStop.name,"
+    "routes.legs.steps.transitDetails.headsign,"
+    "routes.legs.steps.transitDetails.transitLine.nameShort,"
+    "routes.legs.steps.transitDetails.transitLine.name,"
+    "routes.legs.steps.transitDetails.transitLine.vehicle.type"
 )
 
 
@@ -53,6 +58,16 @@ class RoutesNoRoute(RoutesError):
 
 
 @dataclass(frozen=True)
+class TransitBoarding:
+    """The first vehicle of a transit trip: what to catch, and where."""
+
+    line: str  # e.g. "Blue Line" or "36"
+    stop: str  # where to board
+    headsign: str  # direction, e.g. "Doraville"
+    boards_at: datetime | None = None
+
+
+@dataclass(frozen=True)
 class RouteResult:
     """Result of a route lookup, in seconds."""
 
@@ -61,6 +76,7 @@ class RouteResult:
     # Transit only: when you must leave the origin to catch the first vehicle
     # (boarding time minus the walk to the stop), for a trip arriving on time.
     depart_at: datetime | None = None
+    boarding: TransitBoarding | None = None
 
 
 def place_latlng(latitude: float, longitude: float) -> dict[str, Any]:
@@ -102,6 +118,30 @@ def _transit_departure(route: dict[str, Any]) -> datetime | None:
                 return boards - timedelta(seconds=walk_seconds)
             if step.get("staticDuration"):
                 walk_seconds += _parse_seconds(step["staticDuration"])
+    return None
+
+
+def _transit_boarding(route: dict[str, Any]) -> TransitBoarding | None:
+    """First transit step as a short "catch this, here" summary."""
+    for leg in route.get("legs", []):
+        for step in leg.get("steps", []):
+            details = step.get("transitDetails")
+            if not details:
+                continue
+            stop_details = details.get("stopDetails", {})
+            line = details.get("transitLine", {})
+            boards = None
+            if stop_details.get("departureTime"):
+                try:
+                    boards = datetime.fromisoformat(stop_details["departureTime"])
+                except ValueError:
+                    boards = None
+            return TransitBoarding(
+                line=line.get("nameShort") or line.get("name") or "",
+                stop=stop_details.get("departureStop", {}).get("name", ""),
+                headsign=details.get("headsign", ""),
+                boards_at=boards,
+            )
     return None
 
 
@@ -180,8 +220,12 @@ class RoutesClient:
                 else duration
             )
             depart_at = _transit_departure(route) if mode == MODE_TRANSIT else None
+            boarding = _transit_boarding(route) if mode == MODE_TRANSIT else None
             return RouteResult(
-                duration=duration, static_duration=static, depart_at=depart_at
+                duration=duration,
+                static_duration=static,
+                depart_at=depart_at,
+                boarding=boarding,
             )
 
         status, message, reasons = _error_info(payload)

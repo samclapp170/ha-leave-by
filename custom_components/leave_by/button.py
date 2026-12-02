@@ -25,6 +25,7 @@ async def async_setup_entry(
             RefreshButton(coordinator),
             TestAlertButton(coordinator),
             DismissButton(coordinator),
+            RestoreButton(coordinator),
         ]
     )
 
@@ -57,3 +58,13 @@ class DismissButton(LeaveByEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.coordinator.async_dismiss_current()
+
+
+class RestoreButton(LeaveByEntity, ButtonEntity):
+    """Undo skipping — for a skip pressed by accident."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "restore")
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_restore_events()

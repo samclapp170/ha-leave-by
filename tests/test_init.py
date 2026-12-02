@@ -290,3 +290,80 @@ async def test_bad_key_starts_reauth_and_new_key_recovers(hass: HomeAssistant) -
     assert result["type"] == "abort" and result["reason"] == "reauth_successful"
     assert entry.data["api_key"] == "new-key"
     assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_undo_skip_restores_event_and_service(hass: HomeAssistant) -> None:
+    await register_calendar(hass, [make_event(60, "First", uid="a"), make_event(180, "Second", uid="b")])
+    entry = _entry()
+    with route_patch(10):
+        await _setup(hass, entry)
+        await entry.runtime_data.async_dismiss_current()
+        await hass.async_block_till_done()
+        assert _state(hass, "_next_event").state == "Second"
+        attrs = _state(hass, "_next_event").attributes
+        assert [e["event"] for e in attrs["dismissed_events"]] == ["First"]
+        # Button path
+        button = next(s for s in hass.states.async_entity_ids("button") if s.endswith("_undo_skip"))
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+        await hass.async_block_till_done()
+        assert _state(hass, "_next_event").state == "First"
+        assert _state(hass, "_next_event").attributes["dismissed_events"] == []
+        # Service path
+        await entry.runtime_data.async_dismiss_current()
+        await hass.async_block_till_done()
+        assert _state(hass, "_next_event").state == "Second"
+        await hass.services.async_call(DOMAIN, "restore_events", {}, blocking=True)
+        await hass.async_block_till_done()
+    assert _state(hass, "_next_event").state == "First"
+
+
+async def test_restore_with_nothing_skipped_is_noop(hass: HomeAssistant) -> None:
+    await register_calendar(hass, [make_event(60, "First", uid="a")])
+    entry = _entry()
+    with route_patch(10):
+        await _setup(hass, entry)
+        assert await entry.runtime_data.async_restore_events() == 0
+
+
+async def test_ignored_events_listed_with_reason(hass: HomeAssistant) -> None:
+    await register_calendar(
+        hass,
+        [
+            make_event(60, "Zoom call", "https://zoom.us/j/1", "u2"),
+            make_event(90, "No place", "", "u3"),
+            make_event(120, "Real", "9 Elm St", "u4"),
+        ],
+    )
+    with route_patch(10):
+        await _setup(hass, _entry())
+    ignored = {i["event"]: i["reason"] for i in _state(hass, "_next_event").attributes["ignored_events"]}
+    assert ignored == {"Zoom call": "video-call link, not a place", "No place": "no location"}
+
+
+async def test_transit_summary_in_attribute_and_alert(hass: HomeAssistant) -> None:
+    from unittest.mock import patch
+
+    from custom_components.leave_by.api import RouteResult, TransitBoarding
+
+    await register_calendar(hass, [make_event(120, "Choir #transit", "Church", "t1")])
+    start = dt_util.utcnow() + timedelta(minutes=120)
+    boards = start - timedelta(minutes=40)
+    result = RouteResult(
+        1800,
+        1800,
+        depart_at=boards - timedelta(minutes=5),
+        boarding=TransitBoarding("Blue Line", "Five Points", "Doraville", boards),
+    )
+
+    async def fake(self, origin, destination, *, mode="DRIVE", **kw):
+        return result
+
+    with patch("custom_components.leave_by.coordinator.RoutesClient.compute", fake):
+        entry = _entry()
+        await _setup(hass, entry)
+    attrs = _state(hass, "_next_event").attributes
+    assert attrs["transit"].startswith("Take Blue Line toward Doraville from Five Points at ")
+    from custom_components.leave_by.alerts import build_context
+
+    ev = entry.runtime_data.data.events[0]
+    assert build_context(ev, dt_util.utcnow())["transit"] == attrs["transit"]

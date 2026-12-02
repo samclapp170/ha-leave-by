@@ -73,6 +73,7 @@ def build_context(event: TripEvent, now: datetime) -> dict[str, Any]:
         "travel_minutes": round_minutes(event.travel_seconds or 0),
         "leave_time": _local_clock(leave_by) if leave_by else "",
         "start_time": _local_clock(event.start),
+        "transit": event.transit_summary,
     }
 
 
