@@ -135,4 +135,10 @@ TRAVEL_STALE_MAX_SECONDS = 2 * 60 * 60
 
 EVENT_ALERT = f"{DOMAIN}_alert"
 
-PLATFORMS = ["sensor", "binary_sensor", "button"]
+PLATFORMS = ["sensor", "binary_sensor", "button", "text"]
+
+# --- Timers ------------------------------------------------------------------
+CONF_MSG_TIMER = "message_timer"
+DEFAULTS[CONF_MSG_TIMER] = "{label} timer is done."
+EVENT_TIMER_FINISHED = f"{DOMAIN}_timer_finished"
+DEFAULT_TIMER_LABEL = "Timer"

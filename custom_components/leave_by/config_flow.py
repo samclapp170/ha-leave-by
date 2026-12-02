@@ -47,6 +47,7 @@ from .const import (
     CONF_MSG_HEADS_UP,
     CONF_MSG_LATE,
     CONF_MSG_LEAVE_NOW,
+    CONF_MSG_TIMER,
     CONF_NAME,
     CONF_NOTIFY,
     CONF_ORIGIN_ADDRESS,
@@ -450,6 +451,9 @@ class _InterviewMixin:
                         sel.TextSelectorConfig(multiline=True)
                     ),
                     _required(CONF_MSG_LATE, values): sel.TextSelector(
+                        sel.TextSelectorConfig(multiline=True)
+                    ),
+                    _required(CONF_MSG_TIMER, values): sel.TextSelector(
                         sel.TextSelectorConfig(multiline=True)
                     ),
                 }

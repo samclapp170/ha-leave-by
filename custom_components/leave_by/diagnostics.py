@@ -24,4 +24,5 @@ async def async_get_config_entry_diagnostics(
         "skipped_count": len(data.skipped) if data else 0,
         "last_updated": data.updated.isoformat() if data and data.updated else None,
         "dismissed_count": len(coordinator.dismissed),
+        "timer_count": len(coordinator.timers.timers),
     }

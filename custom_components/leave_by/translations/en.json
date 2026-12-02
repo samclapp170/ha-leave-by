@@ -95,10 +95,12 @@
           "volume": "Announcement volume",
           "message_heads_up": "Heads-up message",
           "message_leave_now": "Leave-now message",
-          "message_late": "Running-late message"
+          "message_late": "Running-late message",
+          "message_timer": "Timer-finished message"
         },
         "data_description": {
-          "volume": "0 leaves each speaker's volume alone. Anything higher sets the volume before the announcement and does not restore it afterwards."
+          "volume": "0 leaves each speaker's volume alone. Anything higher sets the volume before the announcement and does not restore it afterwards.",
+          "message_timer": "Used when a countdown timer ends. {label} is the timer's name, {minutes} and {duration} its length."
         }
       },
       "notifications": {
@@ -240,10 +242,12 @@
           "volume": "Announcement volume",
           "message_heads_up": "Heads-up message",
           "message_leave_now": "Leave-now message",
-          "message_late": "Running-late message"
+          "message_late": "Running-late message",
+          "message_timer": "Timer-finished message"
         },
         "data_description": {
-          "volume": "0 leaves each speaker's volume alone. Anything higher sets the volume before the announcement and does not restore it afterwards."
+          "volume": "0 leaves each speaker's volume alone. Anything higher sets the volume before the announcement and does not restore it afterwards.",
+          "message_timer": "Used when a countdown timer ends. {label} is the timer's name, {minutes} and {duration} its length."
         }
       },
       "notifications": {
@@ -334,6 +338,15 @@
       },
       "countdown": {
         "name": "Countdown"
+      },
+      "timer_next": {
+        "name": "Next timer"
+      },
+      "timer_seconds_remaining": {
+        "name": "Timer seconds remaining"
+      },
+      "timer_countdown": {
+        "name": "Timer countdown"
       }
     },
     "binary_sensor": {
@@ -353,6 +366,11 @@
       },
       "restore": {
         "name": "Undo skip"
+      }
+    },
+    "text": {
+      "quick_timer": {
+        "name": "Quick timer"
       }
     }
   },
@@ -398,6 +416,74 @@
         "config_entry_id": {
           "name": "Tracker",
           "description": "Which Leave By tracker. Leave empty for all."
+        }
+      }
+    },
+    "start_timer": {
+      "name": "Start timer",
+      "description": "Start a countdown timer that flashes your lights, speaks and notifies when it ends. Give either a duration or an until time.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "What the timer is for, e.g. Laundry. Used in the message."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long to count down, e.g. 15 minutes."
+        },
+        "until": {
+          "name": "Until",
+          "description": "Count down to this time of day. If it has already passed today, it means tomorrow."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "pause_timer": {
+      "name": "Pause timer",
+      "description": "Pause a running timer. Leave the name empty for the one that ends soonest.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "resume_timer": {
+      "name": "Resume timer",
+      "description": "Resume a paused timer. Leave the name empty for the first paused one.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Cancel timer",
+      "description": "Cancel a timer without alerting. Leave the name empty for the one that ends soonest.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer."
+        },
+        "all": {
+          "name": "All timers",
+          "description": "Cancel every timer."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
         }
       }
     }

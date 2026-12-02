@@ -21,7 +21,7 @@ from .const import (
     CONF_TEXT_STYLE,
 )
 from .coordinator import LeaveByConfigEntry
-from .entity import LeaveByEntity, TickingEntity
+from .entity import LeaveByEntity, TickingEntity, TimerEntity
 from .logic import format_countdown, seconds_until
 
 PARALLEL_UPDATES = 0
@@ -41,6 +41,9 @@ async def async_setup_entry(
             TravelTimeSensor(coordinator),
             SecondsRemainingSensor(coordinator),
             CountdownTextSensor(coordinator),
+            NextTimerSensor(coordinator),
+            TimerSecondsSensor(coordinator),
+            TimerCountdownSensor(coordinator),
         ]
     )
 
@@ -182,3 +185,53 @@ class CountdownTextSensor(TickingEntity, SensorEntity):
             return "No trips"
         seconds = seconds_until(target, dt_util.utcnow())
         return format_countdown(seconds, self.coordinator.cfg[CONF_TEXT_STYLE])
+
+
+class NextTimerSensor(TimerEntity, SensorEntity):
+    """Label of the timer that ends soonest, with every timer in an attribute."""
+
+    _unrecorded_attributes = frozenset({"timers"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "timer_next")
+
+    @property
+    def native_value(self) -> str | None:
+        timer = self.coordinator.timers.soonest()
+        return timer.label if timer else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        timers = self.coordinator.timers.snapshot(dt_util.utcnow())
+        return {"timers": timers, "count": len(timers)}
+
+
+class TimerSecondsSensor(TimerEntity, SensorEntity):
+    """Seconds left on the timer that ends soonest."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "timer_seconds_remaining")
+
+    @property
+    def native_value(self) -> int | None:
+        timer = self.coordinator.timers.soonest()
+        return timer.remaining(dt_util.utcnow()) if timer else None
+
+
+class TimerCountdownSensor(TimerEntity, SensorEntity):
+    """Time left on the soonest timer as text, for native-app widgets."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "timer_countdown")
+
+    @property
+    def native_value(self) -> str:
+        timer = self.coordinator.timers.soonest()
+        if timer is None:
+            return "No timers"
+        return format_countdown(
+            timer.remaining(dt_util.utcnow()), self.coordinator.cfg[CONF_TEXT_STYLE]
+        ) or "No timers"
