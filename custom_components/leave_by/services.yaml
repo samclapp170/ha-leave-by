@@ -39,3 +39,65 @@ restore_events:
       selector:
         config_entry:
           integration: leave_by
+
+start_timer:
+  fields:
+    label:
+      required: false
+      example: Laundry
+      selector:
+        text:
+    duration:
+      required: false
+      selector:
+        duration:
+    until:
+      required: false
+      selector:
+        time:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by
+
+pause_timer:
+  fields:
+    label:
+      required: false
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by
+
+resume_timer:
+  fields:
+    label:
+      required: false
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by
+
+cancel_timer:
+  fields:
+    label:
+      required: false
+      selector:
+        text:
+    all:
+      required: false
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by

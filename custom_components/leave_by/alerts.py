@@ -25,17 +25,19 @@ from .const import (
     CONF_MSG_HEADS_UP,
     CONF_MSG_LATE,
     CONF_MSG_LEAVE_NOW,
+    CONF_MSG_TIMER,
     CONF_NOTIFY,
     CONF_SPEAKERS,
     CONF_TTS_ENTITY,
     CONF_VOLUME,
     EVENT_ALERT,
+    EVENT_TIMER_FINISHED,
     FLASH_SECONDS,
     TIER_HEADS_UP,
     TIER_LATE,
     TIER_LEAVE_NOW,
 )
-from .logic import render_message, round_minutes
+from .logic import format_duration, render_message, round_minutes
 
 if TYPE_CHECKING:
     from .coordinator import TripEvent
@@ -100,13 +102,37 @@ async def async_dispatch_alert(
         },
     )
 
+    await _run_actions(hass, cfg, tier, f"Leave for {event.summary}", message)
+
+
+async def async_dispatch_timer(
+    hass: HomeAssistant, cfg: dict[str, Any], label: str, duration_seconds: int
+) -> None:
+    """A countdown timer ended: same lights, speakers and notifications."""
+    context = {
+        "label": label,
+        "minutes": round_minutes(duration_seconds),
+        "duration": format_duration(duration_seconds),
+    }
+    message = render_message(cfg[CONF_MSG_TIMER], context)
+    hass.bus.async_fire(
+        EVENT_TIMER_FINISHED,
+        {"label": label, "message": message, "duration_seconds": duration_seconds},
+    )
+    await _run_actions(hass, cfg, TIER_LEAVE_NOW, f"Timer: {label}", message)
+
+
+async def _run_actions(
+    hass: HomeAssistant, cfg: dict[str, Any], tier: str, title: str, message: str
+) -> None:
+    """Flash lights, speak and notify; one failing action never blocks the rest."""
     tasks = []
     if cfg.get(CONF_LIGHTS):
         tasks.append(_flash_lights(hass, cfg, tier))
     if cfg.get(CONF_SPEAKERS) and cfg.get(CONF_TTS_ENTITY):
         tasks.append(_speak(hass, cfg, message))
     for service in cfg.get(CONF_NOTIFY) or []:
-        tasks.append(_notify(hass, service, event.summary, message))
+        tasks.append(_notify(hass, service, title, message))
 
     if not tasks:
         return
@@ -167,6 +193,6 @@ async def _notify(
     await hass.services.async_call(
         "notify",
         service,
-        {"title": f"Leave for {title}", "message": message},
+        {"title": title, "message": message},
         blocking=True,
     )

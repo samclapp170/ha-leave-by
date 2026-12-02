@@ -115,6 +115,11 @@ Everything lives on one device per tracker.
 | `button.leave_by_undo_skip` | Brings back every skipped event. |
 | `button.leave_by_refresh_now` | Re-reads calendars and travel times. |
 
+| `text.leave_by_quick_timer` | Type a timer to start it (see below). |
+| `sensor.leave_by_next_timer` | Name of the timer ending soonest; every timer is in its `timers` attribute. |
+| `sensor.leave_by_timer_seconds_remaining` | Seconds left on that timer. |
+| `sensor.leave_by_timer_countdown` | Time left on that timer as text. |
+
 Entity IDs depend on the name you gave the tracker.
 
 The two ticking sensors update every few seconds (your choice) from stored data, so they never cost a Google request. If you use the Recorder, you may want to exclude them from history.
@@ -126,6 +131,28 @@ Some apps (for example Flux Dashboard) can only show an entity's **state**, not 
 ### Timer-based cards
 
 If your dashboard uses a card built around a `timer` helper, create a timer (and optionally an `input_text` helper) in **Settings → Devices & services → Helpers**, and select them in the **Countdown** step. Leave By starts, restarts and cancels the timer for you and writes the event name into the text helper. Leave By never touches helpers you don't select.
+
+## Countdown timers
+
+Leave By also runs ordinary countdown timers. When one ends, it does exactly what a leave alert does: flashes your lights, announces on your speakers and sends phone notifications. Timers need no Google key and cost nothing.
+
+Start one by **typing it** into the **Quick timer** text box, or with the `leave_by.start_timer` action:
+
+| Type | Means |
+| --- | --- |
+| `15` or `15 minutes` | 15 minutes from now |
+| `1h30`, `1 hour 30 minutes` or `1:30` | 1 hour 30 minutes |
+| `90s` | 90 seconds |
+| `until 11:00`, `at 6:30 am` or `11pm` | the next time the clock shows that |
+| `Laundry: 45 min` | the same, with a name before the colon |
+
+With no am/pm, `until 11:00` means whichever 11:00 comes first, so at 10 pm it means tonight. A time that has already passed today means tomorrow.
+
+You can run several timers at once, each with its own name. `sensor.leave_by_next_timer` shows the one that ends soonest and lists all of them in its `timers` attribute, and `sensor.leave_by_timer_seconds_remaining` and `sensor.leave_by_timer_countdown` count it down, the same way the leave countdown works. Timers survive restarts. One that ended while Home Assistant was off is announced if it was within the last 15 minutes, otherwise dropped quietly.
+
+Actions: `start_timer` (a `duration` or an `until` time, plus an optional `label`), `pause_timer`, `resume_timer` and `cancel_timer`. With no `label`, they act on the timer that ends soonest. `cancel_timer` with `all: true` clears everything.
+
+The spoken and notification text is the **Timer-finished message** setting (default "{label} timer is done."), which can use `{label}`, `{minutes}` and `{duration}`. A `leave_by_timer_finished` event with `label`, `message` and `duration_seconds` is also fired.
 
 ## Services and events
 

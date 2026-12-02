@@ -58,6 +58,7 @@ from .const import (
     TRAVEL_CACHE_SECONDS,
     TRAVEL_STALE_MAX_SECONDS,
 )
+from .timers import TimerManager
 from .logic import (
     classify_alert,
     compute_leave_by,
@@ -155,6 +156,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         # event key -> (duration, static, fetched_at, origin signature)
         self._travel_cache: dict[str, tuple[int, int, datetime, str]] = {}
         self._boarding_cache: dict[str, TransitBoarding | None] = {}
+        self.timers = TimerManager(self)
         self._ignored: list[dict[str, str]] = []
         self._wake_unsub: CALLBACK_TYPE | None = None
         self._warned: set[str] = set()
@@ -165,6 +167,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         stored = await self._store.async_load() or {}
         self._fired = dict(stored.get("fired", {}))
         self.dismissed = set(stored.get("dismissed", []))
+        await self.timers.async_load()
 
     async def _async_save(self) -> None:
         cutoff = dt_util.utcnow() - FIRED_RETENTION
@@ -185,6 +188,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
 
     async def async_shutdown(self) -> None:
         self.async_shutdown_listeners()
+        self.timers.async_shutdown()
         await super().async_shutdown()
 
     # ------------------------------------------------------------------ origin

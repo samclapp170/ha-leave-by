@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- **Countdown timers** that use your lights, speakers and notifications. Start one by typing it into the new Quick timer box ("15 minutes", "until 11:00", "Laundry: 45 min") or with the `start_timer` action. Several named timers can run at once.
+- New actions `start_timer`, `pause_timer`, `resume_timer`, `cancel_timer`; new sensors Next timer, Timer seconds remaining, Timer countdown; a `leave_by_timer_finished` event.
+- New "Timer-finished message" setting.
+- Timers persist across restarts.
+
 ## 0.1.1
 
 - **Undo skip**: new "Undo skip" button and `leave_by.restore_events` action bring back skipped events. A `dismissed_events` attribute shows what is skipped.
