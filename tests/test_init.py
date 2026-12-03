@@ -127,7 +127,7 @@ async def test_leave_now_alert_flashes_lights_and_speaks_once(hass: HomeAssistan
 
         await _advance(hass, freezer, minutes=10, seconds=5)
         assert len(lights) == 1
-        assert lights[0].data["rgb_color"] == [0, 255, 0]
+        assert lights[0].data["rgb_color"] == [239, 106, 26]
         assert lights[0].data["flash"] == "long"
         assert len(tts) == 1
         assert "Dentist" in tts[0].data["message"]
@@ -151,9 +151,9 @@ async def test_heads_up_and_leave_now_are_separate_alerts(hass: HomeAssistant, f
     with route_patch(30):
         await _setup(hass, entry)
         await _advance(hass, freezer, minutes=10, seconds=5)
-        assert [c.data["rgb_color"] for c in lights] == [[255, 170, 0]]
+        assert [c.data["rgb_color"] for c in lights] == [[240, 180, 41]]
         await _advance(hass, freezer, minutes=30)
-        assert [c.data["rgb_color"] for c in lights] == [[255, 170, 0], [0, 255, 0]]
+        assert [c.data["rgb_color"] for c in lights] == [[240, 180, 41], [239, 106, 26]]
 
 
 async def test_restart_does_not_refire_alerts(hass: HomeAssistant, hass_storage) -> None:

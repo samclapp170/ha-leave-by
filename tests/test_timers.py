@@ -158,7 +158,7 @@ async def test_timer_runs_alerts_and_clears(hass: HomeAssistant, freezer) -> Non
     assert not lights
     await _advance(hass, freezer, minutes=1, seconds=1)
 
-    assert len(lights) == 1 and lights[0].data["rgb_color"] == [0, 255, 0]
+    assert len(lights) == 1 and lights[0].data["rgb_color"] == [239, 106, 26]
     assert len(tts) == 1 and tts[0].data["message"] == "Laundry timer is done."
     assert len(notify) == 1 and notify[0].data["title"] == "Timer: Laundry"
     assert len(fired) == 1 and fired[0].data["label"] == "Laundry"

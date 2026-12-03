@@ -116,13 +116,13 @@ DEFAULTS: dict = {
     CONF_LATE_MINUTES: 0,
     CONF_FLASH_LENGTH: FLASH_LONG,
     CONF_FLASH_COUNT: 1,
-    CONF_COLOR_HEADS_UP: [255, 170, 0],
-    CONF_COLOR_LEAVE_NOW: [0, 255, 0],
-    CONF_COLOR_LATE: [255, 0, 0],
+    CONF_COLOR_HEADS_UP: [240, 180, 41],
+    CONF_COLOR_LEAVE_NOW: [239, 106, 26],
+    CONF_COLOR_LATE: [168, 38, 95],
     CONF_VOLUME: 0,
-    CONF_MSG_HEADS_UP: "Heads up. Time to leave for {event} in {minutes} minutes.",
-    CONF_MSG_LEAVE_NOW: "Time to leave for {event}. Travel time is {travel_minutes} minutes.",
-    CONF_MSG_LATE: "You are running late for {event}. You should have left {minutes_late} minutes ago.",
+    CONF_MSG_HEADS_UP: "Heads-up. Leave for {event} in {minutes} minutes.",
+    CONF_MSG_LEAVE_NOW: "Leave now. {event} is {travel_minutes} minutes away.",
+    CONF_MSG_LATE: "Running late. {event} is {minutes_late} minutes past your leave time.",
 }
 
 # Alerts older than this (relative to when they were due) are skipped rather
