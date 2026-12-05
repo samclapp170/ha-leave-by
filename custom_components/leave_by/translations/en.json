@@ -486,6 +486,38 @@
           "description": "Which Leave By tracker. Needed only if you have more than one."
         }
       }
+    },
+    "share_timer": {
+      "name": "Share timer",
+      "description": "Make a private link that shows one timer as a live countdown to anyone who has it. Home Assistant must be reachable from outside. Leave the name empty if only one timer is running.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer to share."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "stop_sharing": {
+      "name": "Stop sharing",
+      "description": "Turn off the share link for a timer. Leave the name empty if only one timer is shared.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer to stop sharing."
+        },
+        "all": {
+          "name": "All timers",
+          "description": "Turn off every share link."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
     }
   }
 }

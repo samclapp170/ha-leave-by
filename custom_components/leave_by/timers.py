@@ -112,6 +112,10 @@ class TimerManager:
             for t in [*self.sorted_running(), *paused]
         ]
 
+    def find(self, label: str | None) -> TimerItem:
+        """A timer by label (running or paused), or the soonest if no label given."""
+        return self._find(label, running=None)
+
     def _find(self, label: str | None, *, running: bool | None) -> TimerItem:
         """Timer by label (case-insensitive), or the soonest if no label given."""
         pool = [

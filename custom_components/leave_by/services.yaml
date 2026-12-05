@@ -101,3 +101,33 @@ cancel_timer:
       selector:
         config_entry:
           integration: leave_by
+
+share_timer:
+  fields:
+    label:
+      required: false
+      example: Laundry
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by
+
+stop_sharing:
+  fields:
+    label:
+      required: false
+      selector:
+        text:
+    all:
+      required: false
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: leave_by

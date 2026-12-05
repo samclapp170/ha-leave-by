@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import re
 
+import pytest
+from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from custom_components.leave_by.const import DOMAIN
@@ -138,3 +141,66 @@ async def test_share_survives_reload(hass: HomeAssistant) -> None:
     assert data["label"] == "Roast"
     assert data["state"] == "running"
     assert 29 * 60 <= data["remaining_seconds"] <= 30 * 60
+
+
+async def _share_call(hass: HomeAssistant, **data):
+    return await hass.services.async_call(
+        DOMAIN, "share_timer", data, blocking=True, return_response=True
+    )
+
+
+async def test_share_timer_returns_external_url_link(hass: HomeAssistant) -> None:
+    hass.config.external_url = "https://ha.example.com"
+    _entry, timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    result = await _share_call(hass, label="Roast")
+    token = next(iter(timers.shares.shares))
+    assert result == {
+        "url": f"https://ha.example.com/api/leave_by/share/{token}",
+        "label": "Roast",
+    }
+
+
+async def test_share_timer_without_external_url_fails_clearly(hass: HomeAssistant) -> None:
+    _entry, timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    with pytest.raises(ServiceValidationError, match="reachable from outside"):
+        await _share_call(hass, label="Roast")
+    assert timers.shares.shares == {}
+
+
+async def test_share_timer_posts_persistent_notification(hass: HomeAssistant) -> None:
+    hass.config.external_url = "https://ha.example.com"
+    seen = []
+    persistent_notification.async_register_callback(
+        hass, lambda update_type, notifications: seen.append(notifications)
+    )
+    _entry, _timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    result = await _share_call(hass, label="Roast")
+    await hass.async_block_till_done()
+    messages = [n["message"] for batch in seen for n in batch.values()]
+    assert any(result["url"] in m for m in messages)
+
+
+async def test_stop_sharing_revokes_link(hass: HomeAssistant, hass_client_no_auth) -> None:
+    hass.config.external_url = "https://ha.example.com"
+    _entry, _timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    result = await _share_call(hass, label="Roast")
+    path = result["url"].removeprefix("https://ha.example.com")
+    client = await hass_client_no_auth()
+    assert (await client.get(path)).status == 200
+    await hass.services.async_call(DOMAIN, "stop_sharing", {"label": "Roast"}, blocking=True)
+    assert (await client.get(path)).status == 404
+
+
+async def test_share_needs_label_when_several_timers_run(hass: HomeAssistant) -> None:
+    hass.config.external_url = "https://ha.example.com"
+    _entry, _timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    await _start(hass, "Laundry", minutes=45)
+    with pytest.raises(ServiceValidationError, match="which one"):
+        await _share_call(hass)
+    result = await _share_call(hass, label="Laundry")
+    assert result["label"] == "Laundry"
