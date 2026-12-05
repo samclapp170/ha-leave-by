@@ -14,7 +14,8 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "calendar"
+    "calendar",
+    "http"
   ],
   "documentation": "https://github.com/samclapp170/ha-leave-by",
   "integration_type": "service",

@@ -13,6 +13,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from .share_view import ShareView
 from .const import DOMAIN, PLATFORMS, TIER_LEAVE_NOW, TIERS
 from .coordinator import LeaveByConfigEntry, LeaveByCoordinator
 from .logic import next_clock_time
@@ -73,7 +74,8 @@ def _coordinators(hass: HomeAssistant, call: ServiceCall) -> list[LeaveByCoordin
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's services."""
+    """Register the integration's services and the share page."""
+    hass.http.register_view(ShareView())
 
     async def _refresh(call: ServiceCall) -> None:
         for coordinator in _coordinators(hass, call):
