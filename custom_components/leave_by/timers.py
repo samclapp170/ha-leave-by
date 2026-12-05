@@ -18,6 +18,7 @@ from homeassistant.util import ulid as ulid_util
 
 from .alerts import async_dispatch_timer
 from .const import ALERT_GRACE_SECONDS, DEFAULT_TIMER_LABEL, DOMAIN
+from .share import STATE_DONE, STATE_STOPPED, ShareManager
 
 if TYPE_CHECKING:
     from .coordinator import LeaveByCoordinator
@@ -70,6 +71,7 @@ class TimerManager:
         self.timers: dict[str, TimerItem] = {}
         self._wakes: dict[str, CALLBACK_TYPE] = {}
         self._listeners: list[Callable[[], None]] = []
+        self.shares = ShareManager(self)
 
     # ------------------------------------------------------------- listeners
     @callback
@@ -150,6 +152,7 @@ class TimerManager:
                 self._schedule(item)
         if finished or len(self.timers) != len(stored.get("timers", [])):
             await self._async_save()
+        await self.shares.async_load()
         for item in finished:
             self._hass.async_create_task(
                 async_dispatch_timer(self._hass, self._coordinator.cfg, item.label, item.duration),
@@ -188,6 +191,7 @@ class TimerManager:
             return
         del self.timers[timer_id]
         await self._async_save()
+        await self.shares.async_ended(timer_id, STATE_DONE)
         self._notify()
         await async_dispatch_timer(
             self._hass, self._coordinator.cfg, item.label, item.duration
@@ -246,11 +250,13 @@ class TimerManager:
             count = len(self.timers)
             for timer_id in list(self.timers):
                 self._unschedule(timer_id)
+                await self.shares.async_ended(timer_id, STATE_STOPPED)
             self.timers.clear()
         else:
             item = self._find(label, running=None)
             self._unschedule(item.id)
             del self.timers[item.id]
+            await self.shares.async_ended(item.id, STATE_STOPPED)
             count = 1
         await self._async_save()
         self._notify()
