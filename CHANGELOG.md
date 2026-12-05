@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- **Share a timer with a friend.** `leave_by.share_timer` makes a private link that shows one timer as a live countdown in any browser, with no login. `leave_by.stop_sharing` turns it off. The page shows only the timer's name and time left, and the link stops working 10 minutes after the timer ends. Needs Home Assistant to be reachable from outside.
+- **New Leave By icon** in the brand's night blue and amber.
+- **Alert names** now read Heads-up, Leave now and Running late everywhere in the setup screens.
+- **New default wording** for the three spoken messages: the action comes first, and the Running late message states how far past your leave time you are instead of scolding. The default light colors now follow the brand's alert colors (amber, orange, berry). Existing setups keep the colors and messages they already saved; to adopt the new ones, change them under **Configure**.
+
 ## 0.2.0
 
 - **Countdown timers** that use your lights, speakers and notifications. Start one by typing it into the new Quick timer box ("15 minutes", "until 11:00", "Laundry: 45 min") or with the `start_timer` action. Several named timers can run at once.

@@ -68,10 +68,10 @@
       },
       "alerts": {
         "title": "Step 5 of 8: When should it alert you?",
-        "description": "There are up to three alerts for each event:\n\n- **Heads-up:** a set time before you need to leave.\n- **Leave now:** at the moment you need to leave (always on).\n- **Running late:** a nag some minutes after you should have left.\n\nSet a time to 0 to turn that alert off. What each alert does (lights, speakers, phone) is chosen in the next steps. Every alert fires only once per event, even if Home Assistant restarts.",
+        "description": "There are up to three alerts for each event:\n\n- **Heads-up:** a set time before you need to leave.\n- **Leave now:** at the moment you need to leave (always on).\n- **Running late:** sent some minutes after your leave time.\n\nSet a time to 0 to turn that alert off. What each alert does (lights, speakers, phone) is chosen in the next steps. Every alert fires only once per event, even if Home Assistant restarts.",
         "data": {
           "heads_up_minutes": "Heads-up this long before leaving",
-          "late_minutes": "Running-late alert this long after"
+          "late_minutes": "Running late alert this long after"
         }
       },
       "lights": {
@@ -82,8 +82,8 @@
           "flash_length": "Flash length",
           "flash_count": "Number of flashes",
           "color_heads_up": "Heads-up color",
-          "color_leave_now": "Leave-now color",
-          "color_late": "Running-late color"
+          "color_leave_now": "Leave now color",
+          "color_late": "Running late color"
         }
       },
       "speakers": {
@@ -94,8 +94,8 @@
           "tts_entity": "Text-to-speech service",
           "volume": "Announcement volume",
           "message_heads_up": "Heads-up message",
-          "message_leave_now": "Leave-now message",
-          "message_late": "Running-late message",
+          "message_leave_now": "Leave now message",
+          "message_late": "Running late message",
           "message_timer": "Timer-finished message"
         },
         "data_description": {
@@ -215,10 +215,10 @@
       },
       "alerts": {
         "title": "When should it alert you?",
-        "description": "There are up to three alerts for each event:\n\n- **Heads-up:** a set time before you need to leave.\n- **Leave now:** at the moment you need to leave (always on).\n- **Running late:** a nag some minutes after you should have left.\n\nSet a time to 0 to turn that alert off. What each alert does (lights, speakers, phone) is chosen in the next steps. Every alert fires only once per event, even if Home Assistant restarts.",
+        "description": "There are up to three alerts for each event:\n\n- **Heads-up:** a set time before you need to leave.\n- **Leave now:** at the moment you need to leave (always on).\n- **Running late:** sent some minutes after your leave time.\n\nSet a time to 0 to turn that alert off. What each alert does (lights, speakers, phone) is chosen in the next steps. Every alert fires only once per event, even if Home Assistant restarts.",
         "data": {
           "heads_up_minutes": "Heads-up this long before leaving",
-          "late_minutes": "Running-late alert this long after"
+          "late_minutes": "Running late alert this long after"
         }
       },
       "lights": {
@@ -229,8 +229,8 @@
           "flash_length": "Flash length",
           "flash_count": "Number of flashes",
           "color_heads_up": "Heads-up color",
-          "color_leave_now": "Leave-now color",
-          "color_late": "Running-late color"
+          "color_leave_now": "Leave now color",
+          "color_late": "Running late color"
         }
       },
       "speakers": {
@@ -241,8 +241,8 @@
           "tts_entity": "Text-to-speech service",
           "volume": "Announcement volume",
           "message_heads_up": "Heads-up message",
-          "message_leave_now": "Leave-now message",
-          "message_late": "Running-late message",
+          "message_leave_now": "Leave now message",
+          "message_late": "Running late message",
           "message_timer": "Timer-finished message"
         },
         "data_description": {
@@ -480,6 +480,38 @@
         "all": {
           "name": "All timers",
           "description": "Cancel every timer."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "share_timer": {
+      "name": "Share timer",
+      "description": "Make a private link that shows one timer as a live countdown to anyone who has it. Home Assistant must be reachable from outside. Leave the name empty if only one timer is running.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer to share."
+        },
+        "config_entry_id": {
+          "name": "Tracker",
+          "description": "Which Leave By tracker. Needed only if you have more than one."
+        }
+      }
+    },
+    "stop_sharing": {
+      "name": "Stop sharing",
+      "description": "Turn off the share link for a timer. Leave the name empty if only one timer is shared.",
+      "fields": {
+        "label": {
+          "name": "Name",
+          "description": "Which timer to stop sharing."
+        },
+        "all": {
+          "name": "All timers",
+          "description": "Turn off every share link."
         },
         "config_entry_id": {
           "name": "Tracker",

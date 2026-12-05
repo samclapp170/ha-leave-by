@@ -125,3 +125,12 @@ def test_parse_mode_tag(texts, mode):
     from custom_components.leave_by.logic import parse_mode_tag
 
     assert parse_mode_tag(*texts) == mode
+
+
+def test_default_late_message_reads_naturally():
+    from custom_components.leave_by.const import CONF_MSG_LATE, DEFAULTS
+
+    assert (
+        DEFAULTS[CONF_MSG_LATE].format(event="Dentist", minutes_late=5)
+        == "Running late. You are 5 minutes past your leave time for Dentist."
+    )

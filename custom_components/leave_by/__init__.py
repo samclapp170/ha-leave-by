@@ -7,12 +7,15 @@ import logging
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.components import persistent_notification
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from .share_view import ShareView
 from .const import DOMAIN, PLATFORMS, TIER_LEAVE_NOW, TIERS
 from .coordinator import LeaveByConfigEntry, LeaveByCoordinator
 from .logic import next_clock_time
@@ -29,6 +32,8 @@ SERVICE_START_TIMER = "start_timer"
 SERVICE_PAUSE_TIMER = "pause_timer"
 SERVICE_RESUME_TIMER = "resume_timer"
 SERVICE_CANCEL_TIMER = "cancel_timer"
+SERVICE_SHARE_TIMER = "share_timer"
+SERVICE_STOP_SHARING = "stop_sharing"
 ATTR_LABEL = "label"
 ATTR_DURATION = "duration"
 ATTR_UNTIL = "until"
@@ -73,7 +78,8 @@ def _coordinators(hass: HomeAssistant, call: ServiceCall) -> list[LeaveByCoordin
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's services."""
+    """Register the integration's services and the share page."""
+    hass.http.register_view(ShareView())
 
     async def _refresh(call: ServiceCall) -> None:
         for coordinator in _coordinators(hass, call):
@@ -134,6 +140,45 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_PAUSE_TIMER, _pause_timer, _LABEL_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_RESUME_TIMER, _resume_timer, _LABEL_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CANCEL_TIMER, _cancel_timer, _CANCEL_SCHEMA)
+    async def _share_timer(call: ServiceCall) -> ServiceResponse:
+        timers = _one(call).timers
+        label = call.data.get(ATTR_LABEL)
+        if not label and len(timers.timers) > 1:
+            raise ServiceValidationError(
+                "Several timers are running; say which one to share by name"
+            )
+        item = timers.find(label)
+        try:
+            base = get_url(hass, allow_internal=False, prefer_external=True)
+        except NoURLAvailableError as err:
+            raise ServiceValidationError(
+                "Sharing needs Home Assistant to be reachable from outside. "
+                "Set an external URL (or use Home Assistant Cloud) first."
+            ) from err
+        share = await timers.shares.async_share(item)
+        url = f"{base}/api/leave_by/share/{share.token}"
+        persistent_notification.async_create(
+            hass,
+            f"Anyone with this link can watch the {item.label} timer:\n\n{url}\n\n"
+            "Turn it off with the Stop sharing action.",
+            title="Leave By timer link",
+            notification_id=f"{DOMAIN}_share_{share.token[:8]}",
+        )
+        return {"url": url, "label": item.label}
+
+    async def _stop_sharing(call: ServiceCall) -> None:
+        await _one(call).timers.shares.async_revoke(
+            call.data.get(ATTR_LABEL), everything=call.data[ATTR_ALL]
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SHARE_TIMER,
+        _share_timer,
+        _LABEL_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(DOMAIN, SERVICE_STOP_SHARING, _stop_sharing, _CANCEL_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REFRESH, _refresh, _BASE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_TEST_ALERT, _test_alert, _TEST_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_DISMISS_EVENT, _dismiss, _BASE_SCHEMA)

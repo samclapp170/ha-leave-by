@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/samclapp170/ha-leave-by/main/brand/leave-by-mark.svg" width="96" height="96" alt="Leave By"></p>
+
 # Leave By for Home Assistant
 
 [![hacs][hacs-badge]][hacs-url] [![Validate][ci-badge]][ci-url]
@@ -16,7 +18,7 @@ It was built for people who are great at meeting the time they *see* and bad at 
 - **Pick the travel mode per event** with a hashtag in the event title or description: `#transit`, `#drive`, `#walk`, `#bike`.
 - **Timetable-aware transit.** Finds a trip that arrives by the event start and works back from when the first vehicle actually boards, minus your walk to the stop.
 - **Your own "get to the car" buffer** (5 minutes by default).
-- **Up to three alerts per event**: heads-up, leave now, running late. Each has its own light color and spoken message.
+- **Up to three alerts per event**: Heads-up, Leave now, Running late. Each has its own light color and spoken message.
 - **Alerts fire exactly on time** (not "within the next polling cycle") and **only once per event**, even if Home Assistant restarts.
 - **Failure-tolerant.** A flaky speaker or an offline light never blocks the other alerts; announcements retry once.
 - **Countdown entities for dashboards and native-app widgets** that tick locally without using Google requests.
@@ -46,7 +48,7 @@ Go to **Settings → Devices & services → Add integration → Leave By** and a
 | 2. Calendars | Which calendar(s) to watch, how far ahead to look (default 4 hours), how often to re-check traffic (default 10 minutes). |
 | 3. Your trip | Time to get to your car / out the door, your usual travel mode, whether `#tags` can override it, live traffic, and where trips start (home, a person or device for live location, or a fixed address). |
 | 4. The countdown | Count down to **time to leave** or to **event start**; clock (`42:10`) or friendly (`42m`) text; how often the display updates; optionally drive a `timer` helper and an `input_text` helper (see below). |
-| 5. Alert timing | Heads-up minutes before leaving (0 = off), and an optional running-late nag. |
+| 5. Alert timing | Heads-up minutes before leaving (0 = off), and an optional Running late alert. |
 | 6. Lights | Which lights to flash, flash length and count, and a color for each alert. |
 | 7. Speakers | Which speakers, which text-to-speech service, optional volume, and the message for each alert. |
 | 8. Name | Name the tracker and optionally send a test alert right away. |
@@ -153,6 +155,16 @@ You can run several timers at once, each with its own name. `sensor.leave_by_nex
 Actions: `start_timer` (a `duration` or an `until` time, plus an optional `label`), `pause_timer`, `resume_timer` and `cancel_timer`. With no `label`, they act on the timer that ends soonest. `cancel_timer` with `all: true` clears everything.
 
 The spoken and notification text is the **Timer-finished message** setting (default "{label} timer is done."), which can use `{label}`, `{minutes}` and `{duration}`. A `leave_by_timer_finished` event with `label`, `message` and `duration_seconds` is also fired.
+
+### Sharing a timer
+
+You can give a friend a private link that shows one of your timers as a live countdown. They open it in any browser, with no login and no app.
+
+Run `leave_by.share_timer` (with a `label` if more than one timer is running). It returns the link and also posts it as a notification in Home Assistant, ready to copy. The page shows only the timer's name and the time left, plus Paused, Done or Stopped when that applies. It never shows an address, an event, a calendar or anything else from your Home Assistant.
+
+Sharing needs Home Assistant to be reachable from outside, through an external URL or Home Assistant Cloud. Without one, the action says so and creates nothing. Anyone who has the link can watch the timer, so send it only to people you want to see it.
+
+The link works while the timer runs and for 10 minutes after it ends, then stops. `leave_by.stop_sharing` turns a link off at any time (`all: true` turns off every link).
 
 ## Services and events
 
