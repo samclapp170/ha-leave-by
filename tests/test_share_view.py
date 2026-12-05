@@ -112,3 +112,30 @@ async def test_no_external_resources(hass: HomeAssistant, hass_client_no_auth) -
     body = await (await client.get(f"{BASE}/{share.token}")).text()
     assert not re.search(r"https?://", body)
     assert not re.search(r'<(script|link|img|iframe)[^>]+(src|href)=', body)
+
+
+async def test_page_is_seeded_from_the_server(hass: HomeAssistant, hass_client_no_auth) -> None:
+    _entry, _timers, share = await _shared(hass)
+    client = await hass_client_no_auth()
+    body = await (await client.get(f"{BASE}/{share.token}")).text()
+    assert 'data-state="running"' in body
+    assert 'data-remaining="600"' in body
+    assert re.search(r'data-ends-at="[^"]+"', body)
+    assert re.search(r'data-server-time="[^"]+"', body)
+
+
+async def test_not_ready_answers_503_not_404(hass: HomeAssistant, hass_client_no_auth) -> None:
+    entry, _timers, share = await _shared(hass)
+    client = await hass_client_no_auth()
+    await hass.config_entries.async_unload(entry.entry_id)
+    seen = set()
+    for token in (share.token, "never-issued-token"):
+        for suffix in ("", ".json"):
+            resp = await client.get(f"{BASE}/{token}{suffix}")
+            seen.add((resp.status, await resp.text()))
+            assert resp.headers.get("Retry-After")
+    assert len(seen) == 1 and next(iter(seen))[0] == 503
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (await client.get(f"{BASE}/{share.token}")).status == 200

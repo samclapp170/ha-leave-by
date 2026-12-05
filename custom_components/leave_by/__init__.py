@@ -176,7 +176,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         SERVICE_SHARE_TIMER,
         _share_timer,
         _LABEL_SCHEMA,
-        supports_response=SupportsResponse.ONLY,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(DOMAIN, SERVICE_STOP_SHARING, _stop_sharing, _CANCEL_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REFRESH, _refresh, _BASE_SCHEMA)

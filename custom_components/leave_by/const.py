@@ -122,7 +122,7 @@ DEFAULTS: dict = {
     CONF_VOLUME: 0,
     CONF_MSG_HEADS_UP: "Heads-up. Leave for {event} in {minutes} minutes.",
     CONF_MSG_LEAVE_NOW: "Leave now. {event} is {travel_minutes} minutes away.",
-    CONF_MSG_LATE: "Running late. {event} is {minutes_late} minutes past your leave time.",
+    CONF_MSG_LATE: "Running late. You are {minutes_late} minutes past your leave time for {event}.",
 }
 
 # Alerts older than this (relative to when they were due) are skipped rather

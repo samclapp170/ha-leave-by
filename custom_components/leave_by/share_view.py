@@ -12,6 +12,7 @@ from http import HTTPStatus
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
@@ -47,13 +48,31 @@ def find_share(hass: HomeAssistant, token: str) -> tuple[ShareManager, Share] | 
     found: tuple[ShareManager, Share] | None = None
     for entry in hass.config_entries.async_entries(DOMAIN):
         coordinator = getattr(entry, "runtime_data", None)
-        if coordinator is None:
+        if entry.state is not ConfigEntryState.LOADED or coordinator is None:
             continue
         manager = coordinator.timers.shares
         share = manager.lookup(token)
         if share is not None:
             found = (manager, share)
     return found
+
+
+def _starting_up(hass: HomeAssistant) -> bool:
+    """True while an enabled Leave By tracker is not loaded (startup, reload, retry)."""
+    return any(
+        entry.disabled_by is None and entry.state is not ConfigEntryState.LOADED
+        for entry in hass.config_entries.async_entries(DOMAIN)
+    )
+
+
+def _not_ready() -> web.Response:
+    """The same answer for every token, so it reveals nothing about which are real."""
+    return web.Response(
+        status=HTTPStatus.SERVICE_UNAVAILABLE,
+        text="Not ready",
+        content_type="text/plain",
+        headers={**HEADERS, "Retry-After": "5"},
+    )
 
 
 def _not_found() -> web.Response:
@@ -75,7 +94,7 @@ class ShareView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         match = find_share(hass, token)
         if match is None:
-            return _not_found()
+            return _not_ready() if _starting_up(hass) else _not_found()
         manager, share = match
         data = manager.payload(share, dt_util.utcnow())
         if as_json:
@@ -87,10 +106,18 @@ class ShareView(HomeAssistantView):
 
 def render_page(data: dict) -> str:
     """The self-contained page. The label is escaped; nothing is loaded from elsewhere."""
+    def attr(value: object) -> str:
+        return html.escape("" if value is None else str(value), quote=True)
+
+    # The label goes in last so a label that contains a placeholder is left alone.
     return (
-        PAGE.replace("__LABEL__", html.escape(data["label"]))
+        PAGE.replace("__STATE_ATTR__", attr(data["state"]))
+        .replace("__REMAINING_ATTR__", attr(data["remaining_seconds"]))
+        .replace("__ENDS_AT_ATTR__", attr(data["ends_at"]))
+        .replace("__SERVER_TIME_ATTR__", attr(data["server_time"]))
         .replace("__COUNTDOWN__", format_countdown(data["remaining_seconds"], STYLE_CLOCK) or "")
         .replace("__STATE__", STATE_TEXT.get(data["state"], ""))
+        .replace("__LABEL__", html.escape(data["label"]))
     )
 
 
@@ -116,7 +143,8 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<main>
+<main id="main" data-state="__STATE_ATTR__" data-remaining="__REMAINING_ATTR__"
+      data-ends-at="__ENDS_AT_ATTR__" data-server-time="__SERVER_TIME_ATTR__">
   <h1 id="label">__LABEL__</h1>
   <div class="time" id="time" role="timer">__COUNTDOWN__</div>
   <p class="note" id="note" aria-live="polite">__STATE__</p>
@@ -125,10 +153,15 @@ PAGE = """<!doctype html>
 <script>
 (function () {
   var url = location.pathname + ".json";
-  var offset = 0, endsAt = null, state = "running", remaining = 0, live = true;
+  var main = document.getElementById("main");
   var timeEl = document.getElementById("time");
   var noteEl = document.getElementById("note");
   var words = { paused: "Paused", done: "Done", stopped: "Stopped" };
+  var state = main.dataset.state || "running";
+  var remaining = parseInt(main.dataset.remaining, 10) || 0;
+  var endsAt = main.dataset.endsAt ? Date.parse(main.dataset.endsAt) : null;
+  var offset = main.dataset.serverTime ? Date.parse(main.dataset.serverTime) - Date.now() : 0;
+  var live = true, offline = false, gone = false;
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
   function clock(s) {
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
@@ -140,7 +173,11 @@ PAGE = """<!doctype html>
       left = Math.max(0, Math.ceil((endsAt - (Date.now() + offset)) / 1000));
     }
     timeEl.textContent = clock(left);
-    if (state === "running") {
+    if (gone) {
+      noteEl.textContent = "This timer link is no longer active.";
+    } else if (offline) {
+      noteEl.textContent = "Can't reach the timer right now. Showing the last known time.";
+    } else if (state === "running") {
       noteEl.textContent = left === 0 ? "Done" : "Ends at " + new Date(endsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     } else {
       noteEl.textContent = words[state] || "";
@@ -149,20 +186,23 @@ PAGE = """<!doctype html>
   function sync() {
     if (!live) { return; }
     fetch(url, { cache: "no-store" }).then(function (r) {
-      if (r.status === 404) { live = false; noteEl.textContent = "This timer link is no longer active."; return null; }
-      return r.ok ? r.json() : null;
+      if (r.status === 404) { gone = true; live = false; paint(); return null; }
+      if (!r.ok) { offline = true; paint(); return null; }
+      return r.json();
     }).then(function (d) {
       if (!d) { return; }
+      offline = false;
       offset = Date.parse(d.server_time) - Date.now();
       endsAt = d.ends_at ? Date.parse(d.ends_at) : null;
       state = d.state; remaining = d.remaining_seconds;
       document.getElementById("label").textContent = d.label;
       if (state === "done" || state === "stopped") { live = false; }
       paint();
-    }).catch(function () { noteEl.textContent = "Can't reach the timer right now."; });
+    }).catch(function () { offline = true; paint(); });
   }
   setInterval(function () { if (live) { paint(); } }, 1000);
   setInterval(sync, 15000);
+  paint();
   sync();
 })();
 </script>

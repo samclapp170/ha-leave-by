@@ -204,3 +204,18 @@ async def test_share_needs_label_when_several_timers_run(hass: HomeAssistant) ->
         await _share_call(hass)
     result = await _share_call(hass, label="Laundry")
     assert result["label"] == "Laundry"
+
+
+async def test_share_timer_works_without_asking_for_a_response(hass: HomeAssistant) -> None:
+    hass.config.external_url = "https://ha.example.com"
+    seen = []
+    persistent_notification.async_register_callback(
+        hass, lambda update_type, notifications: seen.append(notifications)
+    )
+    _entry, timers = await _ready(hass)
+    await _start(hass, "Roast", minutes=30)
+    # A script or dashboard button calls the action without a response variable.
+    await hass.services.async_call(DOMAIN, "share_timer", {"label": "Roast"}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(timers.shares.shares) == 1
+    assert seen
