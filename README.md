@@ -156,6 +156,16 @@ Actions: `start_timer` (a `duration` or an `until` time, plus an optional `label
 
 The spoken and notification text is the **Timer-finished message** setting (default "{label} timer is done."), which can use `{label}`, `{minutes}` and `{duration}`. A `leave_by_timer_finished` event with `label`, `message` and `duration_seconds` is also fired.
 
+### Sharing a timer
+
+You can give a friend a private link that shows one of your timers as a live countdown. They open it in any browser, with no login and no app.
+
+Run `leave_by.share_timer` (with a `label` if more than one timer is running). It returns the link and also posts it as a notification in Home Assistant, ready to copy. The page shows only the timer's name and the time left, plus Paused, Done or Stopped when that applies. It never shows an address, an event, a calendar or anything else from your Home Assistant.
+
+Sharing needs Home Assistant to be reachable from outside, through an external URL or Home Assistant Cloud. Without one, the action says so and creates nothing. Anyone who has the link can watch the timer, so send it only to people you want to see it.
+
+The link works while the timer runs and for 10 minutes after it ends, then stops. `leave_by.stop_sharing` turns a link off at any time (`all: true` turns off every link).
+
 ## Services and events
 
 | Service | Purpose |
