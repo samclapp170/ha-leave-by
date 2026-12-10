@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.leave_by.const import (
+    CONF_ARRIVE_EARLY_MINUTES,
     CONF_BUFFER_MINUTES,
     CONF_COUNTDOWN_TYPE,
     CONF_HEADS_UP_MINUTES,
@@ -71,6 +72,22 @@ async def test_sensors_show_leave_by_with_car_buffer(hass: HomeAssistant) -> Non
         hass, "_countdown"
     ).state.startswith("1:04:")
     assert _state(hass, "_time_to_leave").state == "off"
+
+
+async def test_arrive_early_moves_leave_by_earlier(hass: HomeAssistant) -> None:
+    """Event in 90 min, 20 min drive, 5 min to the car, arrive 5 early -> leave in ~60 min."""
+    await register_calendar(hass, [make_event(90)])
+    with route_patch(20):
+        await _setup(
+            hass, _entry(**{CONF_BUFFER_MINUTES: 5, CONF_ARRIVE_EARLY_MINUTES: 5})
+        )
+
+    remaining = int(_state(hass, "_seconds_remaining").state)
+    assert 59 * 60 <= remaining <= 60 * 60
+    attrs = _state(hass, "_next_event").attributes
+    assert attrs["buffer_minutes"] == 5
+    assert attrs["arrive_early_minutes"] == 5
+    assert attrs["travel_minutes"] == 20
 
 
 async def test_countdown_to_event_start(hass: HomeAssistant) -> None:

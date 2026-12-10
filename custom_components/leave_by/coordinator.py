@@ -31,6 +31,7 @@ from .api import (
 )
 from .const import (
     CONF_API_KEY,
+    CONF_ARRIVE_EARLY_MINUTES,
     CONF_BUFFER_MINUTES,
     CONF_CALENDARS,
     CONF_COUNTDOWN_TYPE,
@@ -277,6 +278,13 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
             mode=mode,
         )
 
+    @property
+    def lead_minutes(self) -> float:
+        """Minutes before setting off: getting to the car plus arriving early."""
+        return float(self.cfg[CONF_BUFFER_MINUTES]) + float(
+            self.cfg.get(CONF_ARRIVE_EARLY_MINUTES) or 0
+        )
+
     # ------------------------------------------------------------ travel times
     async def _estimate(
         self,
@@ -287,7 +295,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
     ) -> None:
         """Fill in travel/leave-by on an event (cache, API, or stale fallback)."""
         cfg = self.cfg
-        buffer_min = float(cfg[CONF_BUFFER_MINUTES])
+        buffer_min = self.lead_minutes
         cache_key = ev.key
         cached = self._travel_cache.get(cache_key)
 
@@ -444,7 +452,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         """Run the alert actions against a made-up event."""
         now = dt_util.utcnow()
         travel = 20 * 60
-        buffer_min = float(self.cfg[CONF_BUFFER_MINUTES])
+        buffer_min = self.lead_minutes
         start = now + timedelta(seconds=travel) + timedelta(minutes=buffer_min)
         event = TripEvent(
             key="test",

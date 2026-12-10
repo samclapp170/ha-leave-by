@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- **Arrive early.** New "Arrive early by" setting in the Trip step, next to the time it takes to get to your car. Your leave time and all three alerts (Heads-up, Leave now, Running late) move earlier by that many minutes, so you can keep "getting to the car" and "a safety cushion" as two separate numbers. It is 0 by default, so existing setups behave exactly as before. The Next event sensor shows it as an `arrive_early_minutes` attribute.
+
 ## 0.3.0
 
 - **Share a timer with a friend.** `leave_by.share_timer` makes a private link that shows one timer as a live countdown in any browser, with no login. `leave_by.stop_sharing` turns it off. The page shows only the timer's name and time left, and the link stops working 10 minutes after the timer ends. Needs Home Assistant to be reachable from outside.

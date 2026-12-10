@@ -26,9 +26,10 @@
       },
       "trip": {
         "title": "Step 3 of 8: Your trip",
-        "description": "Leave By works out **when you need to leave** as:\n\n> event start − travel time − the time it takes you to get going\n\n**Choosing the travel mode per event.** Pick your usual mode below, then override it for any single event by putting a hashtag in its **title or description**:\n\n- `#transit` (also `#bus`, `#train`, `#subway`, `#metro`, `#rail`)\n- `#drive` (also `#car`)\n- `#walk`\n- `#bike` (also `#cycle`)\n\nFor transit, Leave By finds a trip that arrives by the start time and works back from when the first vehicle actually boards, minus your walk to the stop.",
+        "description": "Leave By works out **when you need to leave** as:\n\n> event start − travel time − the time it takes you to get going − how early you want to arrive\n\n**Choosing the travel mode per event.** Pick your usual mode below, then override it for any single event by putting a hashtag in its **title or description**:\n\n- `#transit` (also `#bus`, `#train`, `#subway`, `#metro`, `#rail`)\n- `#drive` (also `#car`)\n- `#walk`\n- `#bike` (also `#cycle`)\n\nFor transit, Leave By finds a trip that arrives by the start time and works back from when the first vehicle actually boards, minus your walk to the stop.",
         "data": {
           "buffer_minutes": "Time to get to your car / out the door",
+          "arrive_early_minutes": "Arrive early by",
           "travel_mode": "Usual travel mode",
           "event_tags": "Let #tags in events choose the mode",
           "live_traffic": "Use live traffic",
@@ -36,6 +37,7 @@
         },
         "data_description": {
           "buffer_minutes": "Shoes on, down the stairs, walk to the car, buckle up. This is added on top of Google's travel time.",
+          "arrive_early_minutes": "A safety cushion so you get there a few minutes before the start. Your leave time and all three alerts move earlier by this much. 0 means arrive right on time.",
           "event_tags": "Looks for tags like #transit or #walk in the event title and description.",
           "live_traffic": "Only applies to driving. Turns on traffic-aware routing, which costs a bit more per request on Google's side.",
           "origin_type": "Home uses your Home Assistant home location. Choose a person to calculate from wherever they currently are, or a fixed address."
@@ -173,9 +175,10 @@
       },
       "trip": {
         "title": "Your trip",
-        "description": "Leave By works out **when you need to leave** as:\n\n> event start − travel time − the time it takes you to get going\n\n**Choosing the travel mode per event.** Pick your usual mode below, then override it for any single event by putting a hashtag in its **title or description**:\n\n- `#transit` (also `#bus`, `#train`, `#subway`, `#metro`, `#rail`)\n- `#drive` (also `#car`)\n- `#walk`\n- `#bike` (also `#cycle`)\n\nFor transit, Leave By finds a trip that arrives by the start time and works back from when the first vehicle actually boards, minus your walk to the stop.",
+        "description": "Leave By works out **when you need to leave** as:\n\n> event start − travel time − the time it takes you to get going − how early you want to arrive\n\n**Choosing the travel mode per event.** Pick your usual mode below, then override it for any single event by putting a hashtag in its **title or description**:\n\n- `#transit` (also `#bus`, `#train`, `#subway`, `#metro`, `#rail`)\n- `#drive` (also `#car`)\n- `#walk`\n- `#bike` (also `#cycle`)\n\nFor transit, Leave By finds a trip that arrives by the start time and works back from when the first vehicle actually boards, minus your walk to the stop.",
         "data": {
           "buffer_minutes": "Time to get to your car / out the door",
+          "arrive_early_minutes": "Arrive early by",
           "travel_mode": "Usual travel mode",
           "event_tags": "Let #tags in events choose the mode",
           "live_traffic": "Use live traffic",
@@ -183,6 +186,7 @@
         },
         "data_description": {
           "buffer_minutes": "Shoes on, down the stairs, walk to the car, buckle up. This is added on top of Google's travel time.",
+          "arrive_early_minutes": "A safety cushion so you get there a few minutes before the start. Your leave time and all three alerts move earlier by this much. 0 means arrive right on time.",
           "event_tags": "Looks for tags like #transit or #walk in the event title and description.",
           "live_traffic": "Only applies to driving. Turns on traffic-aware routing, which costs a bit more per request on Google's side.",
           "origin_type": "Home uses your Home Assistant home location. Choose a person to calculate from wherever they currently are, or a fixed address."

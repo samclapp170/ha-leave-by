@@ -30,6 +30,7 @@ from .api import (
 )
 from .const import (
     CONF_API_KEY,
+    CONF_ARRIVE_EARLY_MINUTES,
     CONF_BUFFER_MINUTES,
     CONF_CALENDARS,
     CONF_COLOR_HEADS_UP,
@@ -96,6 +97,7 @@ INT_KEYS = {
     CONF_LOOKAHEAD_HOURS,
     CONF_POLL_MINUTES,
     CONF_BUFFER_MINUTES,
+    CONF_ARRIVE_EARLY_MINUTES,
     CONF_TICK_SECONDS,
     CONF_HEADS_UP_MINUTES,
     CONF_LATE_MINUTES,
@@ -317,6 +319,7 @@ class _InterviewMixin:
             return vol.Schema(
                 {
                     _required(CONF_BUFFER_MINUTES, values): _number(0, 60, "min"),
+                    _required(CONF_ARRIVE_EARLY_MINUTES, values): _number(0, 60, "min"),
                     _required(CONF_TRAVEL_MODE, values): _travel_mode_dropdown(),
                     _required(CONF_EVENT_TAGS, values): sel.BooleanSelector(),
                     _required(CONF_LIVE_TRAFFIC, values): sel.BooleanSelector(),

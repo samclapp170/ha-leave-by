@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_ARRIVE_EARLY_MINUTES,
     CONF_BUFFER_MINUTES,
     CONF_COUNTDOWN_TYPE,
     CONF_TEXT_STYLE,
@@ -82,6 +83,7 @@ class NextEventSensor(LeaveByEntity, SensorEntity):
             "travel_mode": ev.mode,
             "travel_minutes": round((ev.travel_seconds or 0) / 60),
             "buffer_minutes": cfg[CONF_BUFFER_MINUTES],
+            "arrive_early_minutes": cfg.get(CONF_ARRIVE_EARLY_MINUTES) or 0,
             "countdown_type": cfg[CONF_COUNTDOWN_TYPE],
             **common,
             "transit": ev.transit_summary or None,

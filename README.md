@@ -17,7 +17,7 @@ It was built for people who are great at meeting the time they *see* and bad at 
 - **Real travel time.** Live-traffic driving, walking, cycling or public transit via the Google Routes API.
 - **Pick the travel mode per event** with a hashtag in the event title or description: `#transit`, `#drive`, `#walk`, `#bike`.
 - **Timetable-aware transit.** Finds a trip that arrives by the event start and works back from when the first vehicle actually boards, minus your walk to the stop.
-- **Your own "get to the car" buffer** (5 minutes by default).
+- **Your own "get to the car" buffer** (5 minutes by default), plus an optional **arrive early** cushion so you get there a few minutes before the start.
 - **Up to three alerts per event**: Heads-up, Leave now, Running late. Each has its own light color and spoken message.
 - **Alerts fire exactly on time** (not "within the next polling cycle") and **only once per event**, even if Home Assistant restarts.
 - **Failure-tolerant.** A flaky speaker or an offline light never blocks the other alerts; announcements retry once.
