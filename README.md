@@ -116,7 +116,6 @@ Everything lives on one device per tracker.
 | `button.leave_by_skip_current_event` | Stops alerting for the current event. |
 | `button.leave_by_undo_skip` | Brings back every skipped event. |
 | `button.leave_by_refresh_now` | Re-reads calendars and travel times. |
-
 | `text.leave_by_quick_timer` | Type a timer to start it (see below). |
 | `sensor.leave_by_next_timer` | Name of the timer ending soonest; every timer is in its `timers` attribute. |
 | `sensor.leave_by_timer_seconds_remaining` | Seconds left on that timer. |
