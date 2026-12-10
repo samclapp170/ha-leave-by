@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- **README fix**: the timer rows in the Entities table now show up. A stray blank line was splitting the table.
+
 ## 0.3.0
 
 - **Share a timer with a friend.** `leave_by.share_timer` makes a private link that shows one timer as a live countdown in any browser, with no login. `leave_by.stop_sharing` turns it off. The page shows only the timer's name and time left, and the link stops working 10 minutes after the timer ends. Needs Home Assistant to be reachable from outside.
