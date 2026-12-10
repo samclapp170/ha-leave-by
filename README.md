@@ -2,7 +2,7 @@
 
 # Leave By for Home Assistant
 
-[![hacs][hacs-badge]][hacs-url] [![Validate][ci-badge]][ci-url]
+[![hacs][hacs-badge]][hacs-url] [![Validate][ci-badge]][ci-url] [![Buy Me a Coffee][bmc-badge]][bmc-url]
 
 **Your calendar knows when the event starts. Leave By tells you when to *leave*.**
 
@@ -237,6 +237,12 @@ pip install -r requirements_test.txt
 pytest
 ```
 
+## Support
+
+Leave By is free and built in my spare time. If it gets you out the door on time, you can [buy me a coffee][bmc-url]. It keeps the project going.
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)][bmc-url]
+
 ## License
 
 MIT
@@ -245,3 +251,5 @@ MIT
 [hacs-url]: https://hacs.xyz
 [ci-badge]: https://github.com/samclapp170/ha-leave-by/actions/workflows/validate.yml/badge.svg
 [ci-url]: https://github.com/samclapp170/ha-leave-by/actions/workflows/validate.yml
+[bmc-badge]: https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black
+[bmc-url]: https://www.buymeacoffee.com/samclapp
