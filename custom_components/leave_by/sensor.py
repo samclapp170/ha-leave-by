@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .alerts import local_iso
 from .const import (
     CONF_BUFFER_MINUTES,
     CONF_COUNTDOWN_TYPE,
@@ -77,8 +78,8 @@ class NextEventSensor(LeaveByEntity, SensorEntity):
         return {
             "location": ev.location,
             "calendar": ev.calendar,
-            "event_start": ev.start.isoformat(),
-            "leave_by": ev.leave_by.isoformat() if ev.leave_by else None,
+            "event_start": local_iso(ev.start),
+            "leave_by": local_iso(ev.leave_by),
             "travel_mode": ev.mode,
             "travel_minutes": round((ev.travel_seconds or 0) / 60),
             "buffer_minutes": cfg[CONF_BUFFER_MINUTES],
@@ -89,8 +90,8 @@ class NextEventSensor(LeaveByEntity, SensorEntity):
                 {
                     "event": e.summary,
                     "location": e.location,
-                    "event_start": e.start.isoformat(),
-                    "leave_by": e.leave_by.isoformat() if e.leave_by else None,
+                    "event_start": local_iso(e.start),
+                    "leave_by": local_iso(e.leave_by),
                 }
                 for e in self.coordinator.data.upcoming(now, self.coordinator.dismissed)[:5]
             ],

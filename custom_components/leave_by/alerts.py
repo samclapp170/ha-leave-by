@@ -58,6 +58,11 @@ _MSG_KEY = {
 }
 
 
+def local_iso(value: datetime | None) -> str | None:
+    """ISO time in Home Assistant's own time zone, for anything people see."""
+    return dt_util.as_local(value).isoformat() if value else None
+
+
 def _local_clock(value: datetime) -> str:
     local = dt_util.as_local(value)
     return local.strftime("%I:%M %p").lstrip("0")
@@ -96,8 +101,8 @@ async def async_dispatch_alert(
             "tier": tier,
             "message": message,
             **{k: v for k, v in context.items()},
-            "leave_by": event.leave_by.isoformat() if event.leave_by else None,
-            "event_start": event.start.isoformat(),
+            "leave_by": local_iso(event.leave_by),
+            "event_start": local_iso(event.start),
             "calendar": event.calendar,
         },
     )

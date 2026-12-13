@@ -16,7 +16,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .alerts import async_dispatch_alert
+from .alerts import async_dispatch_alert, local_iso
 from .api import (
     RoutesApiDisabled,
     RoutesClient,
@@ -250,6 +250,12 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         start = dt_util.parse_datetime(start_raw)
         if start is None:
             return None
+        if start.tzinfo is None:
+            # A "floating" time with no zone means wall-clock time where you
+            # live, not UTC.
+            start = start.replace(tzinfo=dt_util.get_default_time_zone())
+        # Events can come in any zone (an entry copied from a GMT invite, a
+        # Paperless Post card saved in UTC...). Keep one instant, in UTC.
         start = dt_util.as_utc(start)
         if start <= now or start > horizon:
             return None
@@ -259,7 +265,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
             self._ignored.append(
                 {
                     "event": summary,
-                    "start": start.isoformat(),
+                    "start": local_iso(start),
                     "calendar": calendar,
                     "reason": "no location" if not location else "video-call link, not a place",
                 }
@@ -469,6 +475,19 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         await self.async_refresh()
         return True
 
+    async def async_reset(self) -> None:
+        """Forget cached travel times and re-read every calendar from scratch.
+
+        For when something looks off, e.g. after fixing an event's time or
+        time zone. Skips and already-sent alerts are kept, so nothing repeats.
+        """
+        self._travel_cache.clear()
+        self._boarding_cache.clear()
+        self._warned.clear()
+        self._ignored = []
+        self.data = None
+        await self.async_refresh()
+
     async def async_restore_events(self) -> int:
         """Undo every skip, so skipped events count down and alert again."""
         count = len(self.dismissed)
@@ -484,7 +503,7 @@ class LeaveByCoordinator(DataUpdateCoordinator[LeaveByData]):
         if not self.data:
             return []
         return [
-            {"event": e.summary, "event_start": e.start.isoformat()}
+            {"event": e.summary, "event_start": local_iso(e.start)}
             for e in self.data.events
             if e.key in self.dismissed
         ]
