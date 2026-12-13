@@ -116,6 +116,7 @@ Everything lives on one device per tracker.
 | `button.leave_by_skip_current_event` | Stops alerting for the current event. |
 | `button.leave_by_undo_skip` | Brings back every skipped event. |
 | `button.leave_by_refresh_now` | Re-reads calendars and travel times. |
+| `button.leave_by_reset` | Starts fresh: forgets cached travel times and re-reads every calendar. Use it if something looks off, e.g. after fixing an event's time. Skips and alerts already sent are kept. |
 | `text.leave_by_quick_timer` | Type a timer to start it (see below). |
 | `sensor.leave_by_next_timer` | Name of the timer ending soonest; every timer is in its `timers` attribute. |
 | `sensor.leave_by_timer_seconds_remaining` | Seconds left on that timer. |
@@ -192,6 +193,8 @@ automation:
 ```
 
 Event data: `tier`, `message`, `event`, `location`, `minutes`, `minutes_late`, `travel_minutes`, `leave_time`, `start_time`, `transit`, `leave_by`, `event_start`, `calendar`.
+
+Events saved in any time zone (for example an invite written in GMT/UTC) are counted from the right moment, and every time Leave By shows (`leave_by`, `event_start` and the `upcoming` list) is in your Home Assistant time zone.
 
 ## Messages
 

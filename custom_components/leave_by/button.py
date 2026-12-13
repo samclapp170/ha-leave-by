@@ -26,6 +26,7 @@ async def async_setup_entry(
             TestAlertButton(coordinator),
             DismissButton(coordinator),
             RestoreButton(coordinator),
+            ResetButton(coordinator),
         ]
     )
 
@@ -68,3 +69,13 @@ class RestoreButton(LeaveByEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.coordinator.async_restore_events()
+
+
+class ResetButton(LeaveByEntity, ButtonEntity):
+    """Start fresh: drop cached travel times and re-read every calendar."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "reset")
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_reset()
